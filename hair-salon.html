@@ -1096,7 +1096,7 @@
                 const formData = new FormData();
                 formData.append('image', currentFile);
 
-                const response = await fetch('http://localhost:9000/analyze-hair', {
+                const response = await fetch('/analyze-hair', {
                     method: 'POST',
                     body: formData
                 });
@@ -1193,7 +1193,7 @@
             sendText.innerHTML = 'Sending... <span class="spinner"></span>';
 
             try {
-                const response = await fetch('http://localhost:9000/chat', {
+                const response = await fetch('/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: chatHistory })

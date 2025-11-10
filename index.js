@@ -15,9 +15,9 @@ dotenv.config();
 
 const ai = new GoogleGenAI({apiKey:process.env.GEMINI_API_KEY});
 
-// Configure multer for file uploads
+// Configure multer for file uploads (use /tmp for serverless)
 const upload = multer({
-    dest: 'uploads/',
+    dest: '/tmp/uploads/',
     limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
 });
 
@@ -312,8 +312,15 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(process.cwd(), 'hair-salon.html'));
 });
 
-const port = 9000;
-app.listen(port, () => {
-    console.log(`🧠 Express + Gemini running on http://localhost:${port}`);
-    console.log(`Open http://localhost:${port} in your browser`);
-});
+const port = process.env.PORT || 9000;
+
+// Start server (local development)
+if (!process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`🧠 Express + Gemini running on http://localhost:${port}`);
+        console.log(`Open http://localhost:${port} in your browser`);
+    });
+}
+
+// Export for Vercel serverless
+export default app;
