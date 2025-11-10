@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hair Salon AI - Find Your Perfect Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .panel-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .panel-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Hair Analysis Panel */
+        .analysis-panel {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            width: 100%;
+            max-width: 300px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .preview-container {
+            width: 100%;
+            max-width: 300px;
+            display: none;
+        }
+
+        .image-preview {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-container {
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .face-analysis {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .face-analysis h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .analysis-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .analysis-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .hairstyle-recommendations {
+            display: grid;
+            gap: 16px;
+        }
+
+        .hairstyle-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .hairstyle-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .hairstyle-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .hairstyle-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .hairstyle-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .meta-item {
+            background: #f0f2ff;
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* Chat Panel */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .user-message .message-content {
+            background: #667eea;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 16px;
+            display: inline-block;
+            max-width: 80%;
+            word-wrap: break-word;
+            text-align: left;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 16px;
+            display: inline-block;
+            max-width: 80%;
+            word-wrap: break-word;
+            border: 1px solid #eee;
+            border-bottom-left-radius: 4px;
+            line-height: 1.5;
+        }
+
+        /* Markdown styling in messages */
+        .message-content h1, .message-content h2, .message-content h3 {
+            margin: 8px 0;
+            color: inherit;
+        }
+
+        .message-content strong {
+            font-weight: 600;
+        }
+
+        .message-content em {
+            font-style: italic;
+        }
+
+        .message-content code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .message-content li {
+            margin: 4px 0;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #eee;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            height: 44px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .panel {
+                min-height: 50vh;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hair Analysis Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>💇‍♀️ Hair Style Analyzer</h2>
+                <p>Upload your photo to get personalized hairstyle recommendations</p>
+            </div>
+            
+            <div class="analysis-panel">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">Click to upload your photo</div>
+                    <div class="upload-hint">or drag and drop here</div>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                
+                <div class="preview-container" id="previewContainer">
+                    <img id="imagePreview" class="image-preview" alt="Preview">
+                </div>
+                
+                <button class="analyze-btn" id="analyzeBtn">
+                    <span id="analyzeBtnText">Analyze My Face</span>
+                    <div class="loading" id="analyzeLoading" style="display: none;"></div>
+                </button>
+                
+                <div class="results-container" id="resultsContainer">
+                    <div class="face-analysis" id="faceAnalysis" style="display: none;">
+                        <h3>Face Analysis</h3>
+                        <div id="analysisDetails"></div>
+                    </div>
+                    
+                    <div class="hairstyle-recommendations" id="recommendations"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>💬 Hair Stylist Chat</h2>
+                <p>Ask me anything about hair styling, care, and trends</p>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <div class="message-content">
+                            Welcome! I'm your personal hair stylist AI. I can help you with:
+                            <ul>
+                                <li><strong>Hair styling advice</strong> and recommendations</li>
+                                <li><strong>Hair care tips</strong> and routines</li>
+                                <li><strong>Product recommendations</strong></li>
+                                <li><strong>Styling techniques</strong> and tutorials</li>
+                            </ul>
+                            Feel free to ask me anything about hair! 💇‍♀️
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <textarea 
+                        id="chatInput" 
+                        class="chat-input" 
+                        placeholder="Ask about hair styling, care tips, products..."
+                        rows="1"
+                    ></textarea>
+                    <button id="sendBtn" class="send-btn">
+                        <span id="sendBtnText">Send</span>
+                        <div class="loading" id="sendLoading" style="display: none;"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hair Analysis functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const analyzeBtnText = document.getElementById('analyzeBtnText');
+        const analyzeLoading = document.getElementById('analyzeLoading');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const faceAnalysis = document.getElementById('faceAnalysis');
+        const analysisDetails = document.getElementById('analysisDetails');
+        const recommendations = document.getElementById('recommendations');
+
+        // Chat functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const sendBtnText = document.getElementById('sendBtnText');
+        const sendLoading = document.getElementById('sendLoading');
+
+        let chatHistory = [];
+
+        // Upload area interactions
+        uploadArea.addEventListener('click', () => imageInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                uploadArea.style.display = 'none';
+                previewContainer.style.display = 'block';
+                analyzeBtn.style.display = 'block';
+                resultsContainer.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            const file = imageInput.files[0];
+            if (!file) return;
+
+            // Show loading state
+            analyzeBtn.disabled = true;
+            analyzeBtnText.style.display = 'none';
+            analyzeLoading.style.display = 'inline-block';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+
+                const response = await fetch('http://localhost:9000/analyze-hair', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayAnalysisResults(data);
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                alert('Analysis failed: ' + error.message);
+            } finally {
+                // Reset button state
+                analyzeBtn.disabled = false;
+                analyzeBtnText.style.display = 'inline';
+                analyzeLoading.style.display = 'none';
+            }
+        });
+
+        function displayAnalysisResults(data) {
+            // Show face analysis
+            if (data.faceAnalysis) {
+                analysisDetails.innerHTML = `
+                    <div class="analysis-item">
+                        <span class="analysis-label">Face Shape:</span> ${data.faceAnalysis.faceShape}
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Key Features:</span> ${data.faceAnalysis.features}
+                    </div>
+                    <div class="analysis-item">
+                        <span class="analysis-label">Current Hair:</span> ${data.faceAnalysis.currentHair}
+                    </div>
+                `;
+                faceAnalysis.style.display = 'block';
+            }
+
+            // Show recommendations
+            if (data.recommendations) {
+                recommendations.innerHTML = data.recommendations.map(rec => `
+                    <div class="hairstyle-card">
+                        <div class="hairstyle-name">${rec.styleName}</div>
+                        <div class="hairstyle-description">${rec.description}</div>
+                        <div class="hairstyle-description"><strong>Why it suits you:</strong> ${rec.whyItSuits}</div>
+                        <div class="hairstyle-meta">
+                            <span class="meta-item">Difficulty: ${rec.difficulty}</span>
+                            <span class="meta-item">Maintenance: ${rec.maintenance}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            resultsContainer.style.display = 'block';
+        }
+
+        // Chat functionality
+        function parseMarkdown(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/^- (.+)$/gm, '<li>$1</li>')
+                .replace(/^(\d+)\. (.+)$/gm, '<li>$1. $2</li>')
+                .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isUser) {
+                contentDiv.textContent = content;
+            } else {
+                contentDiv.innerHTML = parseMarkdown(content);
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message || sendBtn.disabled) return;
+
+            // Add user message
+            addMessage(message, true);
+            chatHistory.push({ role: "user", parts: [{ text: message }] });
+
+            // Clear input and show loading
+            chatInput.value = '';
+            sendBtn.disabled = true;
+            sendBtnText.style.display = 'none';
+            sendLoading.style.display = 'inline-block';
+
+            try {
+                const response = await fetch('http://localhost:9000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [...chatHistory] })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Add AI response
+                addMessage(data.reply);
+                chatHistory.push({ role: "model", parts: [{ text: data.reply }] });
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                addMessage('Sorry, I encountered an error. Please try again.');
+            } finally {
+                // Reset button state
+                sendBtn.disabled = false;
+                sendBtnText.style.display = 'inline';
+                sendLoading.style.display = 'none';
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+    </script>
+</body>
+</html>
