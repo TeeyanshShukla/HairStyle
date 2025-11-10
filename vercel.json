@@ -4,9 +4,29 @@
     {
       "src": "index.js",
       "use": "@vercel/node"
+    },
+    {
+      "src": "*.png",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "*.jpg",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/saloon.jpg",
+      "dest": "/saloon.jpg"
+    },
+    {
+      "src": "/gentlemen.png",
+      "dest": "/gentlemen.png"
+    },
+    {
+      "src": "/scissor.png",
+      "dest": "/scissor.png"
+    },
     {
       "src": "/analyze-hair",
       "dest": "index.js"

@@ -11,6 +11,17 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
+// Serve static files (images, etc.)
+app.use(express.static('.', {
+    setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.png')) {
+            res.setHeader('Content-Type', 'image/png');
+        } else if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) {
+            res.setHeader('Content-Type', 'image/jpeg');
+        }
+    }
+}));
+
 dotenv.config();
 
 const ai = new GoogleGenAI({apiKey:process.env.GEMINI_API_KEY});
@@ -305,6 +316,19 @@ app.get("/styles", (req, res) => {
         }));
     }
     res.json(allStyles);
+});
+
+// Serve static image files explicitly
+app.get('/saloon.jpg', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'saloon.jpg'));
+});
+
+app.get('/gentlemen.png', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'gentlemen.png'));
+});
+
+app.get('/scissor.png', (req, res) => {
+    res.sendFile(path.join(process.cwd(), 'scissor.png'));
 });
 
 // Serve the HTML file
