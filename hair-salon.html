@@ -35,31 +35,7 @@
             scroll-behavior: smooth;
         }
 
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background:
-                repeating-linear-gradient(
-                    0deg,
-                    transparent 0px,
-                    transparent 2px,
-                    rgba(255, 107, 107, 0.03) 2px,
-                    rgba(255, 107, 107, 0.03) 4px
-                ),
-                repeating-linear-gradient(
-                    90deg,
-                    transparent 0px,
-                    transparent 2px,
-                    rgba(78, 205, 196, 0.03) 2px,
-                    rgba(78, 205, 196, 0.03) 4px
-                );
-            pointer-events: none;
-            z-index: 0;
-        }
+
 
         body::after {
             content: '✂️ 💈 ✂️ 💈 ✂️ 💈 ✂️ 💈 ✂️ 💈';
